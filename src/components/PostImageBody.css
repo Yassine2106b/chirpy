@@ -1,0 +1,26 @@
+.post-image-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.post-image-body__caption {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.55;
+  font-size: 0.96rem;
+}
+
+.post-image-body__figure {
+  margin: 0;
+  border-radius: calc(var(--radius) - 4px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.post-image-body__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
