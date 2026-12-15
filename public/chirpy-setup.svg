@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="Aperçu de l'architecture composants de Chirpy">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" rx="20" fill="url(#bg)" />
+  <rect x="44" y="44" width="712" height="332" rx="14" fill="#0f172a" fill-opacity="0.9" />
+  <circle cx="76" cy="76" r="8" fill="#f87171" />
+  <circle cx="102" cy="76" r="8" fill="#fbbf24" />
+  <circle cx="128" cy="76" r="8" fill="#34d399" />
+  <text x="80" y="138" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="22" font-weight="700">
+    &lt;Layout header={&lt;Header /&gt;} sidebar={&lt;WhoToFollow /&gt;}&gt;
+  </text>
+  <text x="116" y="184" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="22">
+    &lt;Feed posts={posts} /&gt;
+  </text>
+  <text x="80" y="230" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="22" font-weight="700">
+    &lt;/Layout&gt;
+  </text>
+  <rect x="80" y="268" width="640" height="72" rx="10" fill="#1e293b" stroke="#334155" stroke-width="2" />
+  <text x="104" y="312" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="20">
+    React + TypeScript · Composants, Props &amp; Unions discriminées
+  </text>
+</svg>
