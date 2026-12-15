@@ -1,27 +1,30 @@
 import "./Header.css";
 
 interface HeaderProps {
+  followingCount: number;
   title?: string;
   tagline?: string;
 }
 
 export function Header({
+  followingCount,
   title = "Chirpy",
   tagline = "Des idées courtes, du code clair.",
 }: HeaderProps) {
   return (
-    <header className="site-header">
-      <div className="site-header__inner">
-        <div className="site-header__brand">
-          <span className="site-header__logo" aria-hidden="true">
-            🐦
-          </span>
-          <div>
-            <h1 className="site-header__title">{title}</h1>
-            <p className="site-header__tagline">{tagline}</p>
-          </div>
+    <div className="header">
+      <div className="header__brand">
+        <span className="header__logo" aria-hidden="true">
+          C
+        </span>
+        <div>
+          <h1 className="header__title">{title}</h1>
+          <p className="header__tagline">{tagline}</p>
         </div>
       </div>
-    </header>
+      <p className="header__following">
+        Vous suivez {followingCount} {followingCount <= 1 ? "compte" : "comptes"}
+      </p>
+    </div>
   );
 }

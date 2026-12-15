@@ -6,6 +6,8 @@ export interface User {
   bio: string;
 }
 
+export type SortMode = "recent" | "popular";
+
 interface PostBase {
   id: string;
   author: User;
@@ -13,6 +15,7 @@ interface PostBase {
   createdAt: string; // date ISO 8601, ex. "2026-12-14T08:30:00Z"
   likes: number;
   comments: number;
+  likedByMe: boolean;
 }
 
 export interface TextPost extends PostBase {

@@ -1,22 +1,21 @@
 .post-image-body {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .post-image-body__caption {
-  margin: 0;
-  color: var(--text);
-  line-height: 1.55;
-  font-size: 0.96rem;
+  font-size: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .post-image-body__figure {
   margin: 0;
-  border-radius: calc(var(--radius) - 4px);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
+  border: 1px solid var(--c-border);
+  background: var(--c-bg);
 }
 
 .post-image-body__img {

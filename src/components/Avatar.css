@@ -1,17 +1,15 @@
 .avatar {
-  flex-shrink: 0;
+  flex: none;
   border-radius: 50%;
   object-fit: cover;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  background: var(--c-accent-soft);
 }
 
 .avatar--initials {
-  background: linear-gradient(135deg, #0ea5e9, #2563eb);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0.03em;
+  display: inline-grid;
+  place-items: center;
+  color: var(--c-accent);
+  font-weight: 600;
+  letter-spacing: 0.02em;
   user-select: none;
 }
