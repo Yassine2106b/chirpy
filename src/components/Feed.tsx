@@ -4,11 +4,19 @@ import "./Feed.css";
 
 interface FeedProps {
   posts: Post[];
+  currentUserId: string;
   onToggleLike: (postId: string) => void;
+  onDelete: (postId: string) => void;
   searchQuery?: string;
 }
 
-export function Feed({ posts, onToggleLike, searchQuery = "" }: FeedProps) {
+export function Feed({
+  posts,
+  currentUserId,
+  onToggleLike,
+  onDelete,
+  searchQuery = "",
+}: FeedProps) {
   if (posts.length === 0) {
     const trimmedQuery = searchQuery.trim();
     const emptyMessage = trimmedQuery
@@ -29,6 +37,11 @@ export function Feed({ posts, onToggleLike, searchQuery = "" }: FeedProps) {
           key={post.id}
           post={post}
           onToggleLike={() => onToggleLike(post.id)}
+          onDelete={
+            post.author.id === currentUserId
+              ? () => onDelete(post.id)
+              : undefined
+          }
         />
       ))}
     </section>

@@ -12,6 +12,7 @@ function App() {
   const [posts, setPosts] = useState<Post[]>(initialPosts);
   const [query, setQuery] = useState("");
   const [sortMode, setSortMode] = useState<SortMode>("recent");
+  const [followedIds, setFollowedIds] = useState<string[]>([]);
 
   function toggleLike(postId: string) {
     setPosts((prev) =>
@@ -41,6 +42,18 @@ function App() {
     setPosts((prev) => [newPost, ...prev]);
   }
 
+  function handleDelete(postId: string) {
+    setPosts((prev) => prev.filter((p) => p.id !== postId));
+  }
+
+  function toggleFollow(userId: string) {
+    setFollowedIds((prev) =>
+      prev.includes(userId)
+        ? prev.filter((id) => id !== userId)
+        : [...prev, userId],
+    );
+  }
+
   const normalizedQuery = query.trim().toLowerCase();
   const filteredPosts = normalizedQuery
     ? posts.filter((p) => p.content.toLowerCase().includes(normalizedQuery))
@@ -55,7 +68,16 @@ function App() {
   const suggestions = users.filter((u) => u.id !== currentUser.id);
 
   return (
-    <Layout header={<Header />} sidebar={<WhoToFollow users={suggestions} />}>
+    <Layout
+      header={<Header followingCount={followedIds.length} />}
+      sidebar={
+        <WhoToFollow
+          users={suggestions}
+          followedIds={followedIds}
+          onToggleFollow={toggleFollow}
+        />
+      }
+    >
       <NewPostForm onCreate={handleCreate} />
       <FeedToolbar
         query={query}
@@ -65,7 +87,9 @@ function App() {
       />
       <Feed
         posts={visiblePosts}
+        currentUserId={currentUser.id}
         onToggleLike={toggleLike}
+        onDelete={handleDelete}
         searchQuery={query}
       />
     </Layout>

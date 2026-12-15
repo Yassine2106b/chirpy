@@ -8,14 +8,19 @@ import "./PostCard.css";
 interface PostCardProps {
   post: Post;
   onToggleLike: () => void;
+  onDelete?: () => void;
 }
 
-export function PostCard({ post, onToggleLike }: PostCardProps) {
+export function PostCard({ post, onToggleLike, onDelete }: PostCardProps) {
   return (
     <article className="post-card">
       <PostHeader author={post.author} createdAt={post.createdAt} />
       {post.kind === "image" ? (
-        <PostImageBody content={post.content} imageUrl={post.imageUrl} imageAlt={post.imageAlt} />
+        <PostImageBody
+          content={post.content}
+          imageUrl={post.imageUrl}
+          imageAlt={post.imageAlt}
+        />
       ) : (
         <PostBody content={post.content} />
       )}
@@ -24,6 +29,7 @@ export function PostCard({ post, onToggleLike }: PostCardProps) {
         comments={post.comments}
         liked={post.likedByMe}
         onToggleLike={onToggleLike}
+        onDelete={onDelete}
       />
     </article>
   );

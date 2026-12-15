@@ -1,6 +1,14 @@
 .header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.header__brand {
+  display: flex;
+  align-items: center;
   gap: var(--space-3);
 }
 
@@ -26,4 +34,14 @@
 .header__tagline {
   font-size: 14px;
   color: var(--c-text-muted);
+}
+
+.header__following {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
