@@ -9,8 +9,8 @@ interface FeedProps {
 export function Feed({ posts }: FeedProps) {
   if (posts.length === 0) {
     return (
-      <section className="feed feed--empty" aria-label="Fil d'actualité">
-        <p className="feed__empty-message">Aucun post pour l'instant</p>
+      <section className="feed-empty" aria-label="Fil d'actualité">
+        <p className="feed-empty__title">Aucun post pour l'instant</p>
       </section>
     );
   }
