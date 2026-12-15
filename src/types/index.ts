@@ -6,6 +6,8 @@ export interface User {
   bio: string;
 }
 
+export type SortMode = "recent" | "popular";
+
 interface PostBase {
   id: string;
   author: User;

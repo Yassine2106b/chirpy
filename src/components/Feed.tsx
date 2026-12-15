@@ -5,13 +5,19 @@ import "./Feed.css";
 interface FeedProps {
   posts: Post[];
   onToggleLike: (postId: string) => void;
+  searchQuery?: string;
 }
 
-export function Feed({ posts, onToggleLike }: FeedProps) {
+export function Feed({ posts, onToggleLike, searchQuery = "" }: FeedProps) {
   if (posts.length === 0) {
+    const trimmedQuery = searchQuery.trim();
+    const emptyMessage = trimmedQuery
+      ? `Aucun post ne contient « ${trimmedQuery} »`
+      : "Aucun post pour l'instant";
+
     return (
       <section className="feed-empty" aria-label="Fil d'actualité">
-        <p className="feed-empty__title">Aucun post pour l'instant</p>
+        <p className="feed-empty__title">{emptyMessage}</p>
       </section>
     );
   }

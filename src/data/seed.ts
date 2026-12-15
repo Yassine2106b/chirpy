@@ -24,9 +24,17 @@ const claire: User = {
   bio: "Design systems & accessibilité.",
 };
 
+const david: User = {
+  id: "u-4",
+  username: "david",
+  displayName: "David Nguyen",
+  avatarUrl: "",
+  bio: "TypeScript & architecture React.",
+};
+
 export const currentUser: User = alice;
 
-export const users: User[] = [alice, bob, claire];
+export const users: User[] = [alice, bob, claire, david];
 
 export const posts: Post[] = [
   {
@@ -74,7 +82,7 @@ export const posts: Post[] = [
   {
     id: "p-5",
     kind: "text",
-    author: bob,
+    author: david,
     content: "Un bon typage TypeScript avec union discriminée évite bien des surprises.",
     createdAt: "2026-12-12T10:00:00Z",
     likes: 18,
