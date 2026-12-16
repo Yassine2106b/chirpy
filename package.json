@@ -16,7 +16,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@tanstack/react-query-devtools": "^5.90.20",
+    "@tanstack/react-query-devtools": "^5.91.3",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

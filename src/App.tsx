@@ -21,9 +21,9 @@ function App() {
   const posts = postsQuery.data ?? [];
   const suggestions = useMemo(() => {
     const authors = new Map<string, User>();
-    for (const post of posts) authors.set(post.author.id, post.author);
+    for (const post of postsQuery.data ?? []) authors.set(post.author.id, post.author);
     return [...authors.values()].filter((user) => user.username !== "alice");
-  }, [posts]);
+  }, [postsQuery.data]);
 
   function toggleFollow(userId: string) {
     setFollowedIds((previous) =>
