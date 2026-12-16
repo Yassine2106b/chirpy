@@ -1,71 +1,62 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Feed } from "./components/Feed";
 import { FeedToolbar } from "./components/FeedToolbar";
 import { Header } from "./components/Header";
 import { Layout } from "./components/Layout";
 import { NewPostForm } from "./components/NewPostForm";
 import { WhoToFollow } from "./components/WhoToFollow";
-import { currentUser, posts as initialPosts, users } from "./data/seed";
-import type { Post, SortMode } from "./types";
+import { useCreatePost } from "./hooks/useCreatePost";
+import { usePosts } from "./hooks/usePosts";
+import { useToggleLike } from "./hooks/useToggleLike";
+import type { SortMode, User } from "./types";
 
 function App() {
-  const [posts, setPosts] = useState<Post[]>(initialPosts);
   const [query, setQuery] = useState("");
   const [sortMode, setSortMode] = useState<SortMode>("recent");
   const [followedIds, setFollowedIds] = useState<string[]>([]);
+  const postsQuery = usePosts();
+  const createPost = useCreatePost();
+  const toggleLike = useToggleLike();
 
-  function toggleLike(postId: string) {
-    setPosts((prev) =>
-      prev.map((p) =>
-        p.id === postId
-          ? {
-              ...p,
-              likedByMe: !p.likedByMe,
-              likes: p.likedByMe ? p.likes - 1 : p.likes + 1,
-            }
-          : p,
-      ),
-    );
-  }
-
-  function handleCreate(content: string) {
-    const newPost: Post = {
-      id: crypto.randomUUID(),
-      kind: "text",
-      author: currentUser,
-      content,
-      createdAt: new Date().toISOString(),
-      likes: 0,
-      comments: 0,
-      likedByMe: false,
-    };
-    setPosts((prev) => [newPost, ...prev]);
-  }
-
-  function handleDelete(postId: string) {
-    setPosts((prev) => prev.filter((p) => p.id !== postId));
-  }
+  const posts = postsQuery.data ?? [];
+  const suggestions = useMemo(() => {
+    const authors = new Map<string, User>();
+    for (const post of posts) authors.set(post.author.id, post.author);
+    return [...authors.values()];
+  }, [posts]);
 
   function toggleFollow(userId: string) {
-    setFollowedIds((prev) =>
-      prev.includes(userId)
-        ? prev.filter((id) => id !== userId)
-        : [...prev, userId],
+    setFollowedIds((previous) =>
+      previous.includes(userId)
+        ? previous.filter((id) => id !== userId)
+        : [...previous, userId],
     );
   }
 
   const normalizedQuery = query.trim().toLowerCase();
-  const filteredPosts = normalizedQuery
-    ? posts.filter((p) => p.content.toLowerCase().includes(normalizedQuery))
-    : posts;
+  const visiblePosts = posts
+    .filter((post) => post.content.toLowerCase().includes(normalizedQuery))
+    .toSorted((a, b) =>
+      sortMode === "popular"
+        ? b.likes - a.likes
+        : b.createdAt.localeCompare(a.createdAt),
+    );
 
-  const visiblePosts = [...filteredPosts].sort((a, b) =>
-    sortMode === "popular"
-      ? b.likes - a.likes
-      : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-  );
+  if (postsQuery.isPending) {
+    return <main className="app-state" aria-live="polite">Chargement du fil…</main>;
+  }
 
-  const suggestions = users.filter((u) => u.id !== currentUser.id);
+  if (postsQuery.isError) {
+    return (
+      <main className="app-state" role="alert">
+        <h1>Impossible de charger Chirpy</h1>
+        <p>{postsQuery.error.message}</p>
+        <button className="btn btn--primary" onClick={() => void postsQuery.refetch()}>
+          Réessayer
+        </button>
+      </main>
+    );
+  }
 
   return (
     <Layout
@@ -78,7 +69,14 @@ function App() {
         />
       }
     >
-      <NewPostForm onCreate={handleCreate} />
+      <NewPostForm
+        onCreate={(content) => createPost.mutateAsync(content).then(() => undefined)}
+        isPending={createPost.isPending}
+        error={createPost.error?.message ?? null}
+      />
+      {toggleLike.isError && (
+        <p role="alert" className="mutation-error">{toggleLike.error.message}</p>
+      )}
       <FeedToolbar
         query={query}
         onQueryChange={setQuery}
@@ -87,9 +85,9 @@ function App() {
       />
       <Feed
         posts={visiblePosts}
-        currentUserId={currentUser.id}
-        onToggleLike={toggleLike}
-        onDelete={handleDelete}
+        currentUserId=""
+        onToggleLike={(postId) => toggleLike.mutate(postId)}
+        onDelete={() => undefined}
         searchQuery={query}
       />
     </Layout>
