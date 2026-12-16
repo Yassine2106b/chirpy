@@ -20,6 +20,9 @@ export async function apiFetch(path: string, options: RequestInit = {}): Promise
 
   if (!response.ok) {
     const body: { error?: string } = await response.json().catch(() => ({}));
+    if (response.status === 401 && localStorage.getItem(TOKEN_KEY)) {
+      localStorage.removeItem(TOKEN_KEY);
+    }
     throw new Error(body.error ?? `Erreur HTTP ${response.status}`);
   }
   return response;
