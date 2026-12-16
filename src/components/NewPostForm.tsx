@@ -5,45 +5,50 @@ import { Field } from "./Field";
 import "./NewPostForm.css";
 
 interface NewPostFormProps {
-  onCreate: (content: string) => void;
+  onCreate: (content: string) => Promise<void>;
+  isPending?: boolean;
+  error?: string | null;
 }
 
-export function NewPostForm({ onCreate }: NewPostFormProps) {
+export function NewPostForm({ onCreate, isPending = false, error: serverError = null }: NewPostFormProps) {
   const [content, setContent] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const remaining = MAX_POST_LENGTH - content.length;
   const counterStateClass =
     remaining < 0 ? "is-over" : remaining < 20 ? "is-warning" : "";
 
-  function submitPost() {
-    const res = PostSchema.safeParse({ content });
-    if (!res.success) {
-      setError(res.error.issues[0]?.message ?? "Message invalide");
+  async function submitPost() {
+    if (isPending) return;
+    const result = PostSchema.safeParse({ content });
+    if (!result.success) {
+      setValidationError(result.error.issues[0]?.message ?? "Message invalide");
       return;
     }
 
-    onCreate(res.data.content);
-    setContent("");
-    setError(null);
-  }
-
-  function handleChange(e: ChangeEvent<HTMLTextAreaElement>) {
-    setContent(e.target.value);
-    if (error !== null) {
-      setError(null);
+    try {
+      await onCreate(result.data.content);
+      setContent("");
+      setValidationError(null);
+    } catch {
+      // L'erreur serveur est affichée par le parent ; le brouillon est conservé.
     }
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    submitPost();
+  function handleChange(event: ChangeEvent<HTMLTextAreaElement>) {
+    setContent(event.target.value);
+    if (validationError !== null) setValidationError(null);
   }
 
-  function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-      e.preventDefault();
-      submitPost();
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void submitPost();
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      void submitPost();
     }
   }
 
@@ -53,7 +58,7 @@ export function NewPostForm({ onCreate }: NewPostFormProps) {
         label="Votre message"
         htmlFor="new-post-content"
         hint="280 caractères maximum (Ctrl+Entrée pour poster)"
-        error={error}
+        error={validationError ?? serverError}
         labelSrOnly
       >
         <textarea
@@ -63,7 +68,8 @@ export function NewPostForm({ onCreate }: NewPostFormProps) {
           value={content}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          aria-invalid={error !== null}
+          aria-invalid={validationError !== null || serverError !== null}
+          disabled={isPending}
         />
       </Field>
       <div className="post-form__footer">
@@ -73,9 +79,9 @@ export function NewPostForm({ onCreate }: NewPostFormProps) {
         <button
           type="submit"
           className="btn btn--primary"
-          disabled={content.trim().length === 0}
+          disabled={isPending || content.trim().length === 0}
         >
-          Poster
+          {isPending ? "Publication…" : "Poster"}
         </button>
       </div>
     </form>
