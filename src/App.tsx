@@ -22,7 +22,7 @@ function App() {
   const suggestions = useMemo(() => {
     const authors = new Map<string, User>();
     for (const post of posts) authors.set(post.author.id, post.author);
-    return [...authors.values()];
+    return [...authors.values()].filter((user) => user.username !== "alice");
   }, [posts]);
 
   function toggleFollow(userId: string) {
@@ -33,6 +33,7 @@ function App() {
     );
   }
 
+  const currentUser = posts.find((post) => post.author.username === "alice")?.author;
   const normalizedQuery = query.trim().toLowerCase();
   const visiblePosts = posts
     .filter((post) => post.content.toLowerCase().includes(normalizedQuery))
@@ -85,7 +86,7 @@ function App() {
       />
       <Feed
         posts={visiblePosts}
-        currentUserId=""
+        currentUserId={currentUser?.id ?? ""}
         onToggleLike={(postId) => toggleLike.mutate(postId)}
         onDelete={() => undefined}
         searchQuery={query}
