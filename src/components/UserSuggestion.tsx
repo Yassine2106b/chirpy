@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import type { User } from "../types";
 import { Avatar } from "./Avatar";
 import "./UserSuggestion.css";
@@ -17,8 +18,12 @@ export function UserSuggestion({
     <li className="user-suggestion">
       <Avatar user={user} size={40} />
       <div className="user-suggestion__meta">
-        <span className="user-suggestion__name">{user.displayName}</span>
-        <span className="user-suggestion__username">@{user.username}</span>
+        <Link to={`/profile/${user.username}`} className="user-suggestion__name">
+          {user.displayName}
+        </Link>
+        <Link to={`/profile/${user.username}`} className="user-suggestion__username">
+          @{user.username}
+        </Link>
       </div>
       <button
         type="button"

@@ -1,0 +1,45 @@
+.profile__header {
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.profile__display-name {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.profile__username {
+  color: var(--c-text-muted);
+  font-size: 15px;
+  margin-top: var(--space-1);
+}
+
+.profile__bio {
+  margin-top: var(--space-3);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.profile__stats {
+  display: flex;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+  font-size: 14px;
+}
+
+.profile__stats dt {
+  color: var(--c-text-muted);
+  font-weight: 400;
+}
+
+.profile__stats dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-empty {
+  padding: var(--space-6) 0;
+  text-align: center;
+  color: var(--c-text-muted);
+}

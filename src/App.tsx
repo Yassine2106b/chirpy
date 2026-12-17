@@ -1,98 +1,54 @@
-import { useMemo, useState } from "react";
-import { Feed } from "./components/Feed";
-import { FeedToolbar } from "./components/FeedToolbar";
-import { Header } from "./components/Header";
-import { Layout } from "./components/Layout";
-import { NewPostForm } from "./components/NewPostForm";
-import { WhoToFollow } from "./components/WhoToFollow";
-import { useCreatePost } from "./hooks/useCreatePost";
-import { usePosts } from "./hooks/usePosts";
-import { useToggleLike } from "./hooks/useToggleLike";
-import type { SortMode, User } from "./types";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { GuestRoute } from "./components/GuestRoute";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { AuthProvider } from "./context/AuthProvider";
+import { FeedPage } from "./pages/FeedPage";
+import { LoginPage } from "./pages/LoginPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
+import { ProfilePage } from "./pages/ProfilePage";
+import { RegisterPage } from "./pages/RegisterPage";
 
-function App() {
-  const [query, setQuery] = useState("");
-  const [sortMode, setSortMode] = useState<SortMode>("recent");
-  const [followedIds, setFollowedIds] = useState<string[]>([]);
-  const postsQuery = usePosts();
-  const createPost = useCreatePost();
-  const toggleLike = useToggleLike();
-
-  const posts = postsQuery.data ?? [];
-  const suggestions = useMemo(() => {
-    const authors = new Map<string, User>();
-    for (const post of postsQuery.data ?? []) authors.set(post.author.id, post.author);
-    return [...authors.values()].filter((user) => user.username !== "alice");
-  }, [postsQuery.data]);
-
-  function toggleFollow(userId: string) {
-    setFollowedIds((previous) =>
-      previous.includes(userId)
-        ? previous.filter((id) => id !== userId)
-        : [...previous, userId],
-    );
-  }
-
-  const currentUser = posts.find((post) => post.author.username === "alice")?.author;
-  const normalizedQuery = query.trim().toLowerCase();
-  const visiblePosts = posts
-    .filter((post) => post.content.toLowerCase().includes(normalizedQuery))
-    .toSorted((a, b) =>
-      sortMode === "popular"
-        ? b.likes - a.likes
-        : b.createdAt.localeCompare(a.createdAt),
-    );
-
-  if (postsQuery.isPending) {
-    return <main className="app-state" aria-live="polite">Chargement du fil…</main>;
-  }
-
-  if (postsQuery.isError) {
-    return (
-      <main className="app-state" role="alert">
-        <h1>Impossible de charger Chirpy</h1>
-        <p>{postsQuery.error.message}</p>
-        <button className="btn btn--primary" onClick={() => void postsQuery.refetch()}>
-          Réessayer
-        </button>
-      </main>
-    );
-  }
-
+export default function App() {
   return (
-    <Layout
-      header={<Header followingCount={followedIds.length} />}
-      sidebar={
-        <WhoToFollow
-          users={suggestions}
-          followedIds={followedIds}
-          onToggleFollow={toggleFollow}
-        />
-      }
-    >
-      <NewPostForm
-        onCreate={(content) => createPost.mutateAsync(content).then(() => undefined)}
-        isPending={createPost.isPending}
-        error={createPost.error?.message ?? null}
-      />
-      {toggleLike.isError && (
-        <p role="alert" className="mutation-error">{toggleLike.error.message}</p>
-      )}
-      <FeedToolbar
-        query={query}
-        onQueryChange={setQuery}
-        sortMode={sortMode}
-        onSortModeChange={setSortMode}
-      />
-      <Feed
-        posts={visiblePosts}
-        currentUserId={currentUser?.id ?? ""}
-        onToggleLike={(postId) => toggleLike.mutate(postId)}
-        onDelete={() => undefined}
-        searchQuery={query}
-      />
-    </Layout>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<Navigate to="/feed" replace />} />
+          <Route
+            path="/feed"
+            element={
+              <ProtectedRoute>
+                <FeedPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/login"
+            element={
+              <GuestRoute>
+                <LoginPage />
+              </GuestRoute>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <GuestRoute>
+                <RegisterPage />
+              </GuestRoute>
+            }
+          />
+          <Route
+            path="/profile/:username"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
-
-export default App;
